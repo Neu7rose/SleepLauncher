@@ -1,0 +1,35 @@
+# Gradle / build outputs
+.gradle/
+.gradle-dist/
+build/
+out/
+
+# IDE / editor
+.idea/
+.vscode/
+*.iml
+
+# Local environment / secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.pfx
+*.p12
+*.jks
+*.keystore
+secrets/
+credentials/
+
+# Runtime / diagnostics
+logs/
+*.log
+*.tmp
+*.part
+hs_err_pid*
+replay_pid*
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini

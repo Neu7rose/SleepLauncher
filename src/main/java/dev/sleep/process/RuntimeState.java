@@ -1,0 +1,2 @@
+package dev.sleep.process;
+public enum RuntimeState { READY, VERIFYING, DOWNLOADING, INSTALLING, PREPARING, LAUNCHING, RUNNING, STOPPED, ERROR }

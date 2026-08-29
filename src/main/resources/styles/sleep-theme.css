@@ -1,0 +1,882 @@
+.root {
+    -sleep-bg: #080808;
+    -sleep-sidebar: #0a0a0a;
+    -sleep-titlebar: #0a0a0a;
+    -sleep-surface-1: #0d0d0d;
+    -sleep-surface-2: #121212;
+    -sleep-surface-3: #171717;
+    -sleep-surface-4: #1d1d1d;
+    -sleep-border-soft: #1a1a1a;
+    -sleep-border: #292929;
+    -sleep-border-focus: #555555;
+    -sleep-text: #f2f2f2;
+    -sleep-secondary: #9a9a9a;
+    -sleep-muted: #666666;
+    -sleep-success: #78a383;
+    -sleep-warning: #b59661;
+    -sleep-error: #c56f6f;
+    -fx-font-family: "Segoe UI Variable", "Segoe UI", sans-serif;
+    -fx-background-color: -sleep-bg;
+}
+
+/* Window */
+.sleep-window-root { -fx-background-color: -sleep-bg; -fx-border-color: #171717; -fx-border-width: 1px; }
+.sleep-titlebar {
+    -fx-min-height: 36px;
+    -fx-pref-height: 36px;
+    -fx-max-height: 36px;
+    -fx-background-color: -sleep-titlebar;
+    -fx-border-color: transparent transparent #151515 transparent;
+    -fx-border-width: 0 0 1px 0;
+}
+.sleep-titlebar-drag { -fx-padding: 0 0 0 13px; }
+.sleep-titlebar-mark {
+    -fx-min-width: 18px;
+    -fx-min-height: 18px;
+    -fx-alignment: center;
+    -fx-background-color: #efefef;
+    -fx-background-radius: 5px;
+    -fx-text-fill: #090909;
+    -fx-font-size: 10px;
+    -fx-font-weight: 800;
+}
+.sleep-titlebar-title { -fx-text-fill: #a4a4a4; -fx-font-size: 12px; }
+.sleep-window-button {
+    -fx-min-width: 46px;
+    -fx-pref-width: 46px;
+    -fx-max-width: 46px;
+    -fx-min-height: 35px;
+    -fx-pref-height: 35px;
+    -fx-background-color: transparent;
+    -fx-text-fill: #a7a7a7;
+    -fx-background-radius: 0;
+    -fx-border-width: 0;
+    -fx-font-size: 14px;
+    -fx-padding: 0;
+}
+.sleep-window-button .label { -fx-text-fill: #a7a7a7; }
+.sleep-window-button:hover { -fx-background-color: #171717; -fx-text-fill: #ffffff; }
+.sleep-window-button:hover .label { -fx-text-fill: #ffffff; }
+.sleep-window-close:hover { -fx-background-color: #c42b1c; -fx-text-fill: white; }
+.sleep-window-close:pressed { -fx-background-color: #a72418; }
+
+/* Shell */
+.sleep-app-shell { -fx-background-color: -sleep-bg; }
+.sleep-sidebar {
+    -fx-background-color: -sleep-sidebar;
+    -fx-border-color: transparent #181818 transparent transparent;
+    -fx-border-width: 0 1px 0 0;
+}
+.sleep-brand { -fx-text-fill: -sleep-text; -fx-font-size: 18px; -fx-font-weight: 800; }
+.sleep-version { -fx-text-fill: -sleep-muted; -fx-font-size: 11px; -fx-padding: 8px 12px; }
+.sleep-navigation-item {
+    -fx-min-height: 39px;
+    -fx-padding: 0 12px;
+    -fx-alignment: center-left;
+    -fx-background-color: transparent;
+    -fx-text-fill: -sleep-secondary;
+    -fx-font-size: 13px;
+    -fx-background-radius: 8px;
+    -fx-cursor: hand;
+    -fx-border-width: 0;
+}
+.sleep-navigation-item:hover { -fx-background-color: #121212; -fx-text-fill: #dddddd; }
+.sleep-navigation-item:selected { -fx-background-color: #181818; -fx-text-fill: -sleep-text; }
+.sleep-navigation-item:focused { -fx-border-color: #414141; -fx-border-radius: 8px; -fx-border-width: 1px; }
+
+/* Page typography */
+.sleep-page { -fx-padding: 42px 48px 46px 48px; -fx-background-color: -sleep-bg; }
+.sleep-page-header { -fx-padding: 0 0 10px 0; }
+.sleep-eyebrow { -fx-text-fill: -sleep-muted; -fx-font-size: 11px; -fx-font-weight: 700; }
+.sleep-title { -fx-text-fill: -sleep-text; -fx-font-size: 28px; -fx-font-weight: 700; }
+.sleep-settings-title { -fx-text-fill: -sleep-text; -fx-font-size: 22px; -fx-font-weight: 700; }
+.sleep-secondary { -fx-text-fill: -sleep-secondary; -fx-font-size: 13px; }
+.sleep-error-text { -fx-text-fill: -sleep-error; -fx-font-size: 13px; }
+.sleep-section-title { -fx-text-fill: -sleep-text; -fx-font-size: 14px; -fx-font-weight: 650; }
+.sleep-empty-title { -fx-text-fill: -sleep-text; -fx-font-size: 16px; -fx-font-weight: 650; }
+.sleep-empty-state {
+    -fx-padding: 28px;
+    -fx-background-color: -sleep-surface-1;
+    -fx-background-radius: 12px;
+    -fx-border-color: -sleep-border-soft;
+    -fx-border-radius: 12px;
+    -fx-border-width: 1px;
+}
+
+/* Buttons */
+.sleep-button {
+    -fx-min-height: 40px;
+    -fx-padding: 0 17px;
+    -fx-background-radius: 8px;
+    -fx-border-radius: 8px;
+    -fx-cursor: hand;
+    -fx-font-size: 13px;
+    -fx-font-weight: 600;
+    -fx-border-width: 0;
+}
+.sleep-button-primary { -fx-background-color: #ededed; -fx-text-fill: #090909; }
+.sleep-button-primary:hover { -fx-background-color: #ffffff; }
+.sleep-button-primary:pressed { -fx-background-color: #d5d5d5; }
+.sleep-button-ghost { -fx-background-color: #141414; -fx-text-fill: #d4d4d4; }
+.sleep-button-ghost:hover { -fx-background-color: #1b1b1b; -fx-text-fill: #ffffff; }
+.sleep-button-ghost:pressed { -fx-background-color: #222222; }
+.sleep-button-danger { -fx-text-fill: #d67a7a; }
+.sleep-button:focused { -fx-border-color: -sleep-border-focus; -fx-border-width: 1px; }
+.sleep-button:disabled { -fx-opacity: 0.55; }
+
+.sleep-icon-button {
+    -fx-min-width: 38px;
+    -fx-pref-width: 38px;
+    -fx-max-width: 38px;
+    -fx-min-height: 38px;
+    -fx-pref-height: 38px;
+    -fx-background-color: transparent;
+    -fx-background-radius: 8px;
+    -fx-text-fill: #a6a6a6;
+    -fx-font-size: 13px;
+    -fx-font-weight: 700;
+    -fx-padding: 0 0 4px 0;
+    -fx-cursor: hand;
+}
+.sleep-icon-button:hover { -fx-background-color: #191919; -fx-text-fill: white; }
+.sleep-install-button { -fx-min-width: 88px; }
+
+/* Instance list */
+.sleep-instance-list { -fx-padding: 4px 0 0 0; }
+.sleep-instance-item {
+    -fx-min-height: 68px;
+    -fx-padding: 10px 12px 10px 15px;
+    -fx-background-color: transparent;
+    -fx-background-radius: 10px;
+    -fx-border-color: transparent;
+    -fx-border-radius: 10px;
+    -fx-border-width: 1px;
+}
+.sleep-instance-item:hover { -fx-background-color: #101010; }
+.sleep-instance-item-selected {
+    -fx-background-color: #111111;
+    -fx-border-color: #232323;
+}
+.sleep-instance-name { -fx-text-fill: -sleep-text; -fx-font-size: 14px; -fx-font-weight: 650; }
+.sleep-status-pill {
+    -fx-padding: 5px 9px;
+    -fx-background-radius: 99px;
+    -fx-font-size: 11px;
+    -fx-font-weight: 600;
+}
+.sleep-status-ready { -fx-background-color: rgba(120,163,131,0.13); -fx-text-fill: #8fb898; }
+.sleep-status-working { -fx-background-color: rgba(181,150,97,0.13); -fx-text-fill: #c6a86f; }
+.sleep-status-error { -fx-background-color: rgba(197,111,111,0.13); -fx-text-fill: #d78080; }
+.sleep-status-idle { -fx-background-color: #171717; -fx-text-fill: #858585; }
+
+/* Forms */
+.sleep-form-label { -fx-text-fill: #d7d7d7; -fx-font-size: 12px; -fx-font-weight: 600; }
+.sleep-form-hint { -fx-text-fill: #737373; -fx-font-size: 11px; }
+.text-field, .sleep-field, .combo-box, .sleep-combo {
+    -fx-min-height: 39px;
+    -fx-background-color: #151515;
+    -fx-text-fill: #eeeeee;
+    -fx-prompt-text-fill: #5f5f5f;
+    -fx-border-color: #292929;
+    -fx-border-radius: 8px;
+    -fx-background-radius: 8px;
+    -fx-padding: 0 10px;
+}
+.text-field:focused, .combo-box:focused { -fx-border-color: #505050; }
+.combo-box .list-cell { -fx-text-fill: #e9e9e9; -fx-background-color: transparent; }
+.combo-box .arrow-button { -fx-background-color: transparent; }
+.combo-box .arrow { -fx-background-color: #858585; }
+.combo-box-popup .list-view {
+    -fx-background-color: #151515;
+    -fx-border-color: #2b2b2b;
+    -fx-border-radius: 8px;
+    -fx-background-radius: 8px;
+}
+.combo-box-popup .list-cell { -fx-background-color: #151515; -fx-text-fill: #dddddd; -fx-padding: 8px 10px; }
+.combo-box-popup .list-cell:hover, .combo-box-popup .list-cell:selected { -fx-background-color: #202020; -fx-text-fill: #ffffff; }
+.text-area, .sleep-text-area { -fx-text-fill: #eeeeee; -fx-border-color: #292929; -fx-border-radius: 8px; -fx-background-radius: 8px; }
+.text-area .content { -fx-background-color: #151515; -fx-background-radius: 8px; }
+.text-area:focused { -fx-border-color: #505050; }
+.check-box { -fx-text-fill: #d6d6d6; }
+.check-box .box { -fx-background-color: #151515; -fx-border-color: #333333; -fx-border-radius: 5px; -fx-background-radius: 5px; }
+.check-box:selected .mark { -fx-background-color: #101010; }
+.check-box:selected .box { -fx-background-color: #e6e6e6; -fx-border-color: #e6e6e6; }
+
+/* Dialogs */
+.dialog-pane, .sleep-dialog {
+    -fx-background-color: #101010;
+    -fx-border-color: #2a2a2a;
+    -fx-border-width: 1px;
+    -fx-border-radius: 12px;
+    -fx-background-radius: 12px;
+    -fx-padding: 0;
+}
+.sleep-dialog > .header-panel {
+    -fx-background-color: #101010;
+    -fx-padding: 21px 22px 12px 22px;
+}
+.sleep-dialog > .header-panel .label { -fx-text-fill: #f2f2f2; -fx-font-size: 18px; -fx-font-weight: 700; }
+.sleep-dialog > .content { -fx-padding: 0 22px 18px 22px; }
+.sleep-dialog .button-bar { -fx-padding: 12px 18px 18px 18px; }
+.sleep-dialog-content { -fx-padding: 2px 0 2px 0; }
+.sleep-dialog-button {
+    -fx-min-height: 38px;
+    -fx-padding: 0 16px;
+    -fx-background-color: #191919;
+    -fx-text-fill: #d6d6d6;
+    -fx-background-radius: 8px;
+    -fx-cursor: hand;
+}
+.sleep-dialog-button:hover { -fx-background-color: #222222; -fx-text-fill: white; }
+.sleep-dialog-button-primary { -fx-background-color: #eeeeee; -fx-text-fill: #080808; }
+.sleep-dialog-button-primary:hover { -fx-background-color: white; }
+
+/* Tabs */
+.sleep-tabs { -fx-background-color: transparent; -fx-tab-min-height: 38px; }
+.sleep-tabs .tab-header-area { -fx-padding: 0 0 12px 0; }
+.sleep-tabs .tab-header-background { -fx-background-color: transparent; }
+.sleep-tabs .tab {
+    -fx-background-color: transparent;
+    -fx-padding: 0 15px;
+    -fx-border-color: transparent transparent #252525 transparent;
+    -fx-border-width: 0 0 1px 0;
+}
+.sleep-tabs .tab:selected { -fx-border-color: transparent transparent #ededed transparent; -fx-border-width: 0 0 2px 0; }
+.sleep-tabs .tab .tab-label { -fx-text-fill: #858585; -fx-font-size: 12px; }
+.sleep-tabs .tab:selected .tab-label { -fx-text-fill: #ededed; }
+.sleep-tabs .tab-content-area { -fx-background-color: transparent; }
+.sleep-tab-content { -fx-padding: 8px 2px 8px 2px; }
+
+/* Context menus */
+.context-menu {
+    -fx-background-color: #151515;
+    -fx-border-color: #2b2b2b;
+    -fx-border-width: 1px;
+    -fx-background-radius: 9px;
+    -fx-border-radius: 9px;
+    -fx-padding: 6px;
+}
+.menu-item { -fx-background-radius: 6px; -fx-padding: 7px 12px; }
+.menu-item .label { -fx-text-fill: #dddddd; -fx-font-size: 12px; }
+.menu-item:focused { -fx-background-color: #222222; }
+.sleep-menu-danger .label { -fx-text-fill: #d77b7b; }
+.separator .line { -fx-border-color: #292929; }
+
+/* Settings */
+.sleep-settings-nav {
+    -fx-padding: 2px 0 0 0;
+}
+.sleep-settings-nav-item {
+    -fx-min-height: 37px;
+    -fx-alignment: center-left;
+    -fx-padding: 0 11px;
+    -fx-background-color: transparent;
+    -fx-background-radius: 8px;
+    -fx-text-fill: #8d8d8d;
+    -fx-font-size: 12px;
+    -fx-cursor: hand;
+}
+.sleep-settings-nav-item:hover { -fx-background-color: #111111; -fx-text-fill: #d4d4d4; }
+.sleep-settings-nav-item:selected { -fx-background-color: #181818; -fx-text-fill: #f0f0f0; }
+.sleep-settings-content { -fx-padding: 0 0 0 4px; }
+.sleep-settings-section { -fx-padding: 0 12px 20px 0; }
+.sleep-settings-block {
+    -fx-padding: 17px 18px;
+    -fx-background-color: #0e0e0e;
+    -fx-background-radius: 10px;
+    -fx-border-color: #1d1d1d;
+    -fx-border-radius: 10px;
+    -fx-border-width: 1px;
+}
+.sleep-settings-scroll, .sleep-settings-scroll > .viewport, .scroll-pane, .scroll-pane > .viewport { -fx-background-color: transparent; }
+.scroll-bar:vertical, .scroll-bar:horizontal { -fx-background-color: transparent; }
+.scroll-bar .thumb { -fx-background-color: #2d2d2d; -fx-background-radius: 99px; }
+.scroll-bar .increment-button, .scroll-bar .decrement-button { -fx-background-color: transparent; -fx-padding: 2px; }
+.sleep-account-row, .sleep-java-row {
+    -fx-padding: 12px 14px;
+    -fx-background-color: #101010;
+    -fx-background-radius: 9px;
+    -fx-border-color: #1e1e1e;
+    -fx-border-radius: 9px;
+}
+
+/* Progress */
+.progress-bar { -fx-pref-height: 3px; }
+.progress-bar .track { -fx-background-color: #171717; -fx-background-radius: 99px; }
+.progress-bar .bar { -fx-background-color: #e7e7e7; -fx-background-radius: 99px; -fx-background-insets: 0; -fx-padding: 0; }
+
+/* Home */
+.sleep-home-empty {
+    -fx-max-width: 720px;
+    -fx-padding: 28px 0 0 0;
+}
+.sleep-home-hero {
+    -fx-padding: 24px 26px;
+    -fx-background-color: #0e0e0e;
+    -fx-background-radius: 12px;
+    -fx-border-color: #1f1f1f;
+    -fx-border-radius: 12px;
+    -fx-border-width: 1px;
+}
+.sleep-play-button { -fx-min-width: 132px; }
+.sleep-home-metric {
+    -fx-padding: 14px 16px;
+    -fx-background-color: #0d0d0d;
+    -fx-background-radius: 10px;
+    -fx-border-color: #1b1b1b;
+    -fx-border-radius: 10px;
+}
+
+/* Library */
+.sleep-library-row {
+    -fx-min-height: 64px;
+    -fx-padding: 11px 13px;
+    -fx-background-color: transparent;
+    -fx-background-radius: 10px;
+    -fx-border-color: #1b1b1b;
+    -fx-border-radius: 10px;
+    -fx-border-width: 1px;
+}
+.sleep-library-row:hover { -fx-background-color: #101010; -fx-border-color: #242424; }
+
+/* Refined message dialogs */
+.sleep-dialog-custom-content {
+    -fx-padding: 22px 24px 4px 24px;
+}
+.sleep-dialog-tone {
+    -fx-padding: 4px 8px;
+    -fx-background-radius: 99px;
+    -fx-font-size: 10px;
+    -fx-font-weight: 800;
+}
+.sleep-dialog-tone-error {
+    -fx-background-color: rgba(197,111,111,0.13);
+    -fx-text-fill: #d78080;
+}
+.sleep-dialog-tone-warning {
+    -fx-background-color: rgba(181,150,97,0.13);
+    -fx-text-fill: #c6a86f;
+}
+.sleep-dialog-tone-info {
+    -fx-background-color: #191919;
+    -fx-text-fill: #a8a8a8;
+}
+.sleep-dialog-title {
+    -fx-text-fill: #f2f2f2;
+    -fx-font-size: 18px;
+    -fx-font-weight: 700;
+}
+.sleep-dialog-message {
+    -fx-text-fill: #979797;
+    -fx-font-size: 12px;
+}
+
+/* Library 0.1.5 */
+.sleep-library-version-scroll,
+.sleep-library-version-scroll > .viewport,
+.sleep-modrinth-scroll,
+.sleep-modrinth-scroll > .viewport {
+    -fx-background-color: transparent;
+}
+.sleep-library-version-item {
+    -fx-min-height: 58px;
+    -fx-padding: 9px 11px;
+    -fx-alignment: center-left;
+    -fx-background-color: transparent;
+    -fx-background-radius: 9px;
+    -fx-border-color: transparent;
+    -fx-border-radius: 9px;
+    -fx-border-width: 1px;
+    -fx-cursor: hand;
+}
+.sleep-library-version-item:hover { -fx-background-color: #111111; }
+.sleep-library-version-item:selected {
+    -fx-background-color: #151515;
+    -fx-border-color: #252525;
+}
+.sleep-library-version-name { -fx-text-fill: #e8e8e8; -fx-font-size: 13px; -fx-font-weight: 650; }
+.sleep-library-detail-block {
+    -fx-padding: 16px;
+    -fx-background-color: #0d0d0d;
+    -fx-background-radius: 11px;
+    -fx-border-color: #1d1d1d;
+    -fx-border-radius: 11px;
+    -fx-border-width: 1px;
+}
+.sleep-library-file-row {
+    -fx-min-height: 36px;
+    -fx-padding: 5px 8px;
+    -fx-background-color: #101010;
+    -fx-background-radius: 7px;
+}
+.sleep-library-file-name { -fx-text-fill: #cfcfcf; -fx-font-size: 12px; }
+.sleep-modrinth-result {
+    -fx-padding: 12px 13px;
+    -fx-background-color: #0d0d0d;
+    -fx-background-radius: 9px;
+    -fx-border-color: #1f1f1f;
+    -fx-border-radius: 9px;
+    -fx-border-width: 1px;
+}
+.sleep-modrinth-result:hover { -fx-background-color: #111111; -fx-border-color: #282828; }
+
+/* 0.1.7: in-window modal + consistent scrolling */
+.sleep-window-frame {
+    -fx-background-color: -sleep-bg;
+}
+.sleep-modal-overlay {
+    -fx-background-color: rgba(0, 0, 0, 0.58);
+    -fx-padding: 28px;
+}
+.sleep-modal-card {
+    -fx-padding: 22px 24px 20px 24px;
+    -fx-background-color: #101010;
+    -fx-background-radius: 13px;
+    -fx-border-color: #2a2a2a;
+    -fx-border-radius: 13px;
+    -fx-border-width: 1px;
+}
+.sleep-modal-message-scroll,
+.sleep-modal-message-scroll > .viewport,
+.sleep-page-scroll,
+.sleep-page-scroll > .viewport,
+.sleep-library-detail-scroll,
+.sleep-library-detail-scroll > .viewport {
+    -fx-background-color: transparent;
+}
+.sleep-modal-message-scroll {
+    -fx-padding: 0;
+}
+.sleep-page-scroll,
+.sleep-library-detail-scroll {
+    -fx-background-insets: 0;
+    -fx-padding: 0 5px 0 0;
+}
+
+/* 0.1.7 — library rail, compact dialogs, settings navigation and changelog */
+.sleep-library-rail {
+    -fx-padding: 14px;
+    -fx-background-color: #0d0d0d;
+    -fx-background-radius: 11px;
+    -fx-border-color: #1d1d1d;
+    -fx-border-radius: 11px;
+    -fx-border-width: 1px;
+}
+.sleep-library-rail-title {
+    -fx-text-fill: #a0a0a0;
+    -fx-font-size: 10px;
+    -fx-font-weight: 800;
+}
+.sleep-library-version-scroll {
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+.sleep-library-version-state {
+    -fx-text-fill: #686868;
+    -fx-font-size: 10px;
+}
+.sleep-library-version-item:selected .sleep-library-version-state {
+    -fx-text-fill: #9a9a9a;
+}
+.sleep-library-detail-header {
+    -fx-padding: 1px 1px 4px 1px;
+}
+
+.sleep-settings-nav {
+    -fx-min-width: 176px;
+    -fx-pref-width: 176px;
+    -fx-max-width: 176px;
+    -fx-padding: 6px;
+    -fx-background-color: #0d0d0d;
+    -fx-background-radius: 10px;
+    -fx-border-color: #1b1b1b;
+    -fx-border-radius: 10px;
+    -fx-border-width: 1px;
+}
+.sleep-settings-content {
+    -fx-padding: 0 0 0 2px;
+}
+.sleep-account-client-id {
+    -fx-text-fill: #d8d8d8;
+    -fx-font-size: 12px;
+    -fx-font-family: "Consolas";
+}
+
+.sleep-modal-overlay {
+    -fx-background-color: rgba(0, 0, 0, 0.64);
+    -fx-padding: 24px;
+}
+.sleep-modal-card {
+    -fx-padding: 20px 22px 18px 22px;
+    -fx-background-color: #101010;
+    -fx-background-radius: 12px;
+    -fx-border-color: #2b2b2b;
+    -fx-border-radius: 12px;
+    -fx-border-width: 1px;
+}
+.sleep-modal-details-scroll,
+.sleep-modal-details-scroll > .viewport {
+    -fx-background-color: #0c0c0c;
+}
+.sleep-modal-details-scroll {
+    -fx-padding: 9px 10px;
+    -fx-background-radius: 8px;
+    -fx-border-color: #202020;
+    -fx-border-radius: 8px;
+    -fx-border-width: 1px;
+}
+.sleep-dialog-details-text {
+    -fx-text-fill: #777777;
+    -fx-font-size: 11px;
+}
+.sleep-dialog-button-secondary {
+    -fx-background-color: transparent;
+    -fx-text-fill: #8f8f8f;
+}
+.sleep-dialog-button-secondary:hover {
+    -fx-background-color: #171717;
+    -fx-text-fill: #d5d5d5;
+}
+
+.sleep-changelog-panel {
+    -fx-padding: 18px 19px;
+    -fx-background-color: #0d0d0d;
+    -fx-background-radius: 12px;
+    -fx-border-color: #1f1f1f;
+    -fx-border-radius: 12px;
+    -fx-border-width: 1px;
+}
+.sleep-changelog-title {
+    -fx-text-fill: #eeeeee;
+    -fx-font-size: 15px;
+    -fx-font-weight: 700;
+}
+.sleep-changelog-version {
+    -fx-padding: 4px 7px;
+    -fx-background-color: #171717;
+    -fx-background-radius: 99px;
+    -fx-text-fill: #838383;
+    -fx-font-size: 10px;
+    -fx-font-weight: 700;
+}
+.sleep-changelog-item {
+    -fx-padding: 10px 0;
+    -fx-border-color: transparent transparent #191919 transparent;
+    -fx-border-width: 0 0 1px 0;
+}
+.sleep-changelog-dot {
+    -fx-text-fill: #d7d7d7;
+    -fx-font-size: 16px;
+}
+.sleep-changelog-item-title {
+    -fx-text-fill: #d9d9d9;
+    -fx-font-size: 12px;
+    -fx-font-weight: 650;
+}
+.sleep-changelog-item-text {
+    -fx-text-fill: #747474;
+    -fx-font-size: 11px;
+}
+
+
+/* 0.1.10 — vertical home changelog */
+.sleep-section-heading {
+    -fx-text-fill: #777777;
+    -fx-font-size: 10px;
+    -fx-font-weight: 800;
+}
+.sleep-changelog-list {
+    -fx-spacing: 10px;
+}
+.sleep-changelog-entry {
+    -fx-padding: 16px 18px;
+    -fx-background-color: #0d0d0d;
+    -fx-background-radius: 10px;
+    -fx-border-color: #1d1d1d;
+    -fx-border-radius: 10px;
+    -fx-border-width: 1px;
+}
+.sleep-changelog-entry:hover {
+    -fx-background-color: #101010;
+    -fx-border-color: #242424;
+}
+
+/* 0.1.10 — horizontal changelog rail */
+.sleep-changelog-scroll,
+.sleep-changelog-scroll > .viewport {
+    -fx-background-color: transparent;
+}
+.sleep-changelog-scroll {
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+    -fx-border-color: transparent;
+}
+.sleep-changelog-track {
+    -fx-padding: 0 2px 8px 0;
+    -fx-alignment: top-left;
+}
+.sleep-changelog-entry {
+    -fx-padding: 15px 16px;
+    -fx-background-color: #0d0d0d;
+    -fx-background-radius: 11px;
+    -fx-border-color: #1d1d1d;
+    -fx-border-radius: 11px;
+    -fx-border-width: 1px;
+}
+.sleep-changelog-entry:hover {
+    -fx-background-color: #101010;
+    -fx-border-color: #272727;
+}
+.sleep-changelog-scroll .scroll-bar:horizontal {
+    -fx-pref-height: 8px;
+    -fx-background-color: transparent;
+}
+.sleep-changelog-scroll .scroll-bar:horizontal .track {
+    -fx-background-color: #0b0b0b;
+    -fx-background-radius: 99px;
+}
+.sleep-changelog-scroll .scroll-bar:horizontal .thumb {
+    -fx-background-color: #2b2b2b;
+    -fx-background-radius: 99px;
+}
+.sleep-changelog-scroll .scroll-bar:horizontal .thumb:hover {
+    -fx-background-color: #3a3a3a;
+}
+.sleep-changelog-scroll .scroll-bar:horizontal .increment-button,
+.sleep-changelog-scroll .scroll-bar:horizontal .decrement-button {
+    -fx-pref-width: 0;
+    -fx-pref-height: 0;
+    -fx-opacity: 0;
+}
+
+/* 0.1.10 — compact library, native in-window Modrinth browser */
+.sleep-brand {
+    -fx-alignment: center;
+    -fx-text-alignment: center;
+}
+.sleep-library-version-item {
+    -fx-min-height: 58px;
+    -fx-pref-height: 58px;
+    -fx-max-height: 58px;
+    -fx-padding: 8px 10px;
+}
+.sleep-library-version-item .label {
+    -fx-alignment: center-left;
+}
+.sleep-browser-overlay {
+    -fx-padding: 28px 36px;
+}
+.sleep-browser-card {
+    -fx-padding: 22px 22px 18px 22px;
+    -fx-background-color: #101010;
+    -fx-background-radius: 13px;
+    -fx-border-color: #2a2a2a;
+    -fx-border-radius: 13px;
+    -fx-border-width: 1px;
+}
+.sleep-browser-card .scroll-pane,
+.sleep-browser-card .scroll-pane > .viewport,
+.sleep-modrinth-scroll,
+.sleep-modrinth-scroll > .viewport {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+}
+.sleep-modrinth-section-title {
+    -fx-text-fill: #6f6f6f;
+    -fx-font-size: 10px;
+    -fx-font-weight: 800;
+    -fx-padding: 4px 0 0 0;
+}
+.sleep-modrinth-results {
+    -fx-padding: 0 4px 4px 0;
+}
+.sleep-modrinth-result {
+    -fx-min-height: 78px;
+}
+.sleep-library-row .sleep-button {
+    -fx-min-height: 36px;
+    -fx-padding: 0 13px;
+}
+.sleep-changelog-entry {
+    -fx-padding: 15px 16px;
+}
+.sleep-changelog-item-text {
+    -fx-text-fill: #858585;
+    -fx-font-size: 11px;
+}
+
+/* 0.1.11 — clean transparent dialogs and version filters */
+.dialog-pane,
+.sleep-dialog {
+    -fx-background-color: #101010;
+    -fx-background-radius: 13px;
+    -fx-border-color: #202020;
+    -fx-border-radius: 13px;
+    -fx-border-width: 1px;
+}
+.sleep-modal-card,
+.sleep-browser-card {
+    -fx-border-color: #202020;
+    -fx-border-width: 1px;
+}
+.sleep-version-filter-bar {
+    -fx-padding: 3px;
+    -fx-background-color: #0c0c0c;
+    -fx-background-radius: 9px;
+    -fx-border-color: #1c1c1c;
+    -fx-border-radius: 9px;
+    -fx-border-width: 1px;
+}
+.sleep-version-filter-button {
+    -fx-min-height: 34px;
+    -fx-padding: 0 13px;
+    -fx-background-color: transparent;
+    -fx-background-radius: 7px;
+    -fx-text-fill: #8b8b8b;
+    -fx-font-size: 11px;
+    -fx-cursor: hand;
+}
+.sleep-version-filter-button:hover {
+    -fx-background-color: #141414;
+    -fx-text-fill: #d2d2d2;
+}
+.sleep-version-filter-button:selected {
+    -fx-background-color: #1b1b1b;
+    -fx-text-fill: #f0f0f0;
+}
+.sleep-library-version-item {
+    -fx-min-height: 54px;
+    -fx-pref-height: 54px;
+    -fx-max-height: 54px;
+}
+.sleep-dialog > .header-panel {
+    -fx-background-radius: 13px 13px 0 0;
+}
+.sleep-dialog .button-bar,
+.sleep-dialog .button-bar > .container {
+    -fx-background-color: transparent;
+}
+.sleep-version-filter-button {
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+    -fx-background-insets: 0;
+}
+
+/* 0.1.15 — unified in-window dialogs */
+.sleep-modal-overlay {
+    -fx-background-color: rgba(0, 0, 0, 0.68);
+    -fx-padding: 26px;
+}
+.sleep-modal-card,
+.sleep-form-modal-card {
+    -fx-background-color: #101010;
+    -fx-background-insets: 0;
+    -fx-background-radius: 12px;
+    -fx-border-color: #242424;
+    -fx-border-insets: 0;
+    -fx-border-radius: 12px;
+    -fx-border-width: 1px;
+    -fx-effect: none;
+}
+.sleep-form-modal-card {
+    -fx-padding: 22px 24px 20px 24px;
+}
+.sleep-dialog-content {
+    -fx-padding: 0;
+}
+.sleep-modal-actions {
+    -fx-padding: 7px 0 0 0;
+    -fx-alignment: center-right;
+}
+.sleep-dialog-button {
+    -fx-min-width: 92px;
+    -fx-pref-width: -1;
+    -fx-min-height: 38px;
+    -fx-padding: 0 16px;
+    -fx-background-insets: 0;
+    -fx-border-insets: 0;
+    -fx-border-width: 0;
+    -fx-background-radius: 8px;
+    -fx-border-radius: 8px;
+    -fx-font-size: 12px;
+    -fx-font-weight: 600;
+}
+.sleep-dialog-button:focused {
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+    -fx-background-insets: 0;
+}
+.sleep-dialog-button-primary {
+    -fx-background-color: #ededed;
+    -fx-text-fill: #090909;
+}
+.sleep-dialog-button-primary:hover { -fx-background-color: #ffffff; }
+.sleep-dialog-button-secondary {
+    -fx-background-color: #171717;
+    -fx-text-fill: #b5b5b5;
+}
+.sleep-dialog-button-secondary:hover {
+    -fx-background-color: #202020;
+    -fx-text-fill: #efefef;
+}
+.sleep-dialog-button-danger {
+    -fx-background-color: rgba(197,111,111,0.14);
+    -fx-text-fill: #d98585;
+}
+.sleep-dialog-button-danger:hover {
+    -fx-background-color: rgba(197,111,111,0.22);
+    -fx-text-fill: #ef9b9b;
+}
+.sleep-modal-details-scroll,
+.sleep-modal-details-scroll > .viewport,
+.sleep-modal-details-scroll .corner {
+    -fx-background-color: #0c0c0c;
+    -fx-background-insets: 0;
+}
+.sleep-modal-details-scroll {
+    -fx-background-radius: 8px;
+    -fx-border-radius: 8px;
+    -fx-border-color: #202020;
+    -fx-border-width: 1px;
+}
+/* Native Dialog is retained only as a safety fallback when no Sleep window host exists. */
+.dialog-pane.sleep-dialog {
+    -fx-background-insets: 0;
+    -fx-border-insets: 0;
+    -fx-effect: none;
+}
+
+/* 0.1.15 — final dialog/account alignment */
+.sleep-settings-action-block {
+    -fx-alignment: center-left;
+}
+.sleep-settings-action-block > .sleep-button {
+    -fx-min-height: 38px;
+    -fx-padding: 0 15px;
+}
+.sleep-modal-card,
+.sleep-form-modal-card,
+.sleep-browser-card {
+    -fx-background-color: #101010;
+    -fx-background-insets: 0;
+    -fx-background-radius: 12px;
+    -fx-border-color: #262626;
+    -fx-border-insets: 0;
+    -fx-border-radius: 12px;
+    -fx-border-width: 1px;
+    -fx-effect: none;
+}
+.sleep-modal-card:focused,
+.sleep-form-modal-card:focused,
+.sleep-browser-card:focused {
+    -fx-border-color: #262626;
+}
+.sleep-dialog-button,
+.sleep-dialog-button:focused,
+.sleep-dialog-button:armed {
+    -fx-focus-color: transparent;
+    -fx-faint-focus-color: transparent;
+}
+.sleep-modal-overlay {
+    -fx-background-insets: 0;
+}
