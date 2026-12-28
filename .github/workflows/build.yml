@@ -18,6 +18,9 @@ jobs:
           distribution: temurin
           java-version: '21'
           architecture: x64
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.7.1"
       - name: Install NSIS
         run: choco install nsis -y --no-progress
       - name: Build and test
@@ -30,7 +33,7 @@ jobs:
           "VERSION=$($dir.Name)" >> $env:GITHUB_ENV
           $app = Start-Process build/image/SleepLauncher/SleepLauncher.exe -PassThru
           try {
-            if (!$app.WaitForInputIdle(30000)) { throw 'Launcher timeout' }
+            for ($i = 0; $i -lt 30 -and !$app.HasExited -and !$app.MainWindowHandle.ToInt64(); $i++) { Start-Sleep 1; $app.Refresh() }
             Start-Sleep 5
             $app.Refresh()
             if ($app.HasExited -or !$app.MainWindowHandle.ToInt64()) { throw 'No main window' }

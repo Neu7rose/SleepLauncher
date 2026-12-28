@@ -7,7 +7,7 @@ if ($env:SLEEP_UPDATE_PUBLIC_KEY) {
     [IO.File]::WriteAllText((Join-Path $PWD $key), $env:SLEEP_UPDATE_PUBLIC_KEY.Trim(), [Text.Encoding]::ASCII)
 }
 try {
-    & .\gradlew.bat clean test installDist
+    if ($env:GITHUB_ACTIONS -eq "true") { gradle clean test installDist } else { & .\gradlew.bat clean test installDist }
     if ($LASTEXITCODE) { throw 'Gradle failed' }
 } finally {
     if ($env:SLEEP_UPDATE_PUBLIC_KEY) { Remove-Item $key -ErrorAction SilentlyContinue }
