@@ -31,13 +31,26 @@ jobs:
           ./scripts/package-windows.ps1
           $dir = Get-ChildItem build/releases -Directory | Select-Object -First 1
           "VERSION=$($dir.Name)" >> $env:GITHUB_ENV
-          $app = Start-Process build/image/SleepLauncher/SleepLauncher.exe -PassThru
+          $exe = (Resolve-Path build/image/SleepLauncher/SleepLauncher.exe).Path
+          $app = Start-Process $exe -PassThru
           try {
-            for ($i = 0; $i -lt 30 -and !$app.HasExited -and !$app.MainWindowHandle.ToInt64(); $i++) { Start-Sleep 1; $app.Refresh() }
-            Start-Sleep 5
-            $app.Refresh()
-            if ($app.HasExited -or !$app.MainWindowHandle.ToInt64()) { throw 'No main window' }
-          } finally { if (!$app.HasExited) { $app.Kill() } }
+            # jpackage on Windows can start a second launcher process for the JVM.
+            for ($i = 0; $i -lt 40; $i++) {
+              Start-Sleep 1
+              $windows = @(Get-Process -Name SleepLauncher -ErrorAction SilentlyContinue |
+                Where-Object { $_.Path -eq $exe -and $_.MainWindowTitle -eq 'Sleep Launcher' -and $_.MainWindowHandle -ne 0 })
+              if ($windows.Count) { break }
+            }
+            Get-Process -Name SleepLauncher -ErrorAction SilentlyContinue | Format-Table Id,MainWindowTitle,MainWindowHandle
+            if (!$windows.Count) {
+              & build/image/SleepLauncher/runtime/bin/java.exe -cp 'build/image/SleepLauncher/app/*' -version
+              throw 'No Sleep Launcher window'
+            }
+            Start-Sleep 3
+            if ($windows[0].HasExited) { throw 'Window closed too soon' }
+          } finally {
+            Get-Process -Name SleepLauncher -ErrorAction SilentlyContinue | Where-Object Path -eq $exe | Stop-Process
+          }
       - name: Sign stable manifest
         if: startsWith(github.ref, 'refs/tags/v') && !contains(github.ref_name, '-')
         env:
