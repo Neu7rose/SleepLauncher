@@ -103,7 +103,12 @@ public final class AppShell implements AutoCloseable {
         navigate(route);
     }
 
-    private void navigate(NavigationRoute route) {
+    public void openAccounts() {
+        settings.showAccounts();
+        navigate(NavigationRoute.SETTINGS);
+    }
+
+    public void navigate(NavigationRoute route) {
         if (route == NavigationRoute.HOME) home.refresh();
         if (route == NavigationRoute.LIBRARY) library.refresh();
         if (route == NavigationRoute.INSTANCES) instances.refresh();

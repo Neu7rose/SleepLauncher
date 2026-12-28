@@ -1,0 +1,69 @@
+.compact {
+    -sleep-accent: #a5a9ff;
+    -fx-font-family: "Segoe UI";
+    -fx-font-size: 13px;
+    -fx-background-color: #141519;
+    -fx-background-radius: 17;
+    -fx-border-color: #303137;
+    -fx-border-radius: 17;
+}
+.compact .label { -fx-text-fill: #f6f6f8; }
+.compact .caption { -fx-text-fill: #9698a3; -fx-font-size: 11px; }
+.compact .brand { -fx-font-size: 27px; -fx-font-weight: bold; }
+.compact .edition { -fx-font-size: 13px; -fx-text-fill: #a0a2ae; }
+.compact .symbol { -fx-fill: #c2c4d3; }
+.compact .moon { -fx-fill: #f6f6f8; }
+.compact .button, .compact .menu-button {
+    -fx-cursor: hand;
+    -fx-background-insets: 0;
+    -fx-background-color: transparent;
+    -fx-background-radius: 9;
+    -fx-text-fill: #f6f6f8;
+    -fx-graphic-text-gap: 10;
+    -fx-padding: 7 10;
+}
+.compact .button:hover, .compact .menu-button:hover { -fx-background-color: #2a2b32; }
+.compact .button:pressed { -fx-opacity: .75; }
+.compact .button:focused, .compact .menu-button:focused { -fx-effect: dropshadow(gaussian, #a5a9ff55, 5, .25, 0, 0); }
+.compact .dot {
+    -fx-min-width: 13; -fx-min-height: 13; -fx-max-width: 13; -fx-max-height: 13;
+    -fx-font-size: 10px; -fx-font-weight: bold;
+    -fx-padding: 0; -fx-background-radius: 8; -fx-text-fill: transparent;
+}
+.compact .dot:hover, .compact .dot:focused { -fx-text-fill: #25262a; }
+.compact .picker {
+    -fx-padding: 0 12;
+    -fx-background-color: #202126;
+    -fx-border-color: #303137;
+    -fx-border-radius: 9;
+    -fx-pref-height: 40;
+    -fx-min-height: 40;
+}
+.compact .picker .arrow { -fx-background-color: #a4a6b9; }
+.compact .picker .arrow-button { -fx-padding: 0 2 0 8; }
+.compact .picker .label { -fx-padding: 0; }
+.context-menu { -fx-background-color: #23242b; -fx-background-radius: 8; -fx-padding: 5; }
+.context-menu .menu-item { -fx-padding: 7 10; }
+.context-menu .menu-item .label { -fx-text-fill: #f6f6f8; }
+.context-menu .menu-item:focused { -fx-background-color: #404155; -fx-background-radius: 6; }
+.compact .play {
+    -fx-background-color: -sleep-accent;
+    -fx-text-fill: #151621;
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-min-height: 48;
+    -fx-pref-height: 48;
+}
+.compact .play .symbol { -fx-fill: #151621; }
+.compact .play:hover { -fx-background-color: derive(-sleep-accent, 12%); }
+.compact .progress-bar { -fx-pref-height: 3; -fx-max-height: 3; }
+.compact .progress-bar .track { -fx-background-color: #303137; }
+.compact .progress-bar .bar { -fx-background-color: -sleep-accent; -fx-padding: 0; }
+.compact .footer {
+    -fx-pref-height: 55;
+    -fx-padding: 0 14;
+    -fx-border-width: 1 0 0 0;
+    -fx-border-color: #292a31;
+}
+.compact .footer .button { -fx-font-size: 12px; }
+.compact .footer .build { -fx-text-fill: #999baa; -fx-font-size: 11px; }

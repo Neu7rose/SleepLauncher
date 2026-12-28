@@ -11,7 +11,6 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -29,39 +28,65 @@ public final class AuthenticationService {
     }
     public AccountSession session(Account account)throws IOException,InterruptedException{
         if(account.offline()){
-            return new AccountSession(account,new MinecraftAccessToken("0",Instant.now().plusSeconds(3600)),"");
+            throw new IOException("Entre com uma conta Microsoft que possua o Minecraft Java Edition.");
         }
         AccountSession cached=sessionCache.get(account.id());
         if(cached!=null&&cached.minecraftToken().expiresAt().isAfter(Instant.now().plusSeconds(120)))return cached;
         byte[] secret=credentials.load(account.id()).orElseThrow(()->new IOException("Stored credentials not found"));String refresh;try{refresh=new String(secret,StandardCharsets.UTF_8);}finally{Arrays.fill(secret,(byte)0);}MicrosoftTokenSet ms=microsoft.refresh(refresh);return finish(ms,account);
     }
-    public void remove(Account account)throws IOException{List<Account> list=new ArrayList<>(accounts.load());list.removeIf(a->a.id().equals(account.id()));accounts.save(list);sessionCache.remove(account.id());if(!account.offline())credentials.remove(account.id());}
+    public synchronized void remove(Account account)throws IOException{List<Account> list=new ArrayList<>(accounts.load());list.removeIf(a->a.id().equals(account.id()));accounts.save(list);sessionCache.remove(account.id());if(!account.offline())credentials.remove(account.id());}
 
-    public boolean offlineTestEnabled(){
-        String value=System.getProperty("sleep.offlineTest");
-        if(value==null||value.isBlank()) value=System.getenv("SLEEP_ENABLE_OFFLINE_TEST");
-        // Offline/local profiles are enabled by default for development and local testing.
-        // They can still be explicitly disabled with false.
-        return value==null||value.isBlank()||Boolean.parseBoolean(value);
+    // Retain the V1 settings-page API and saved profiles, but never issue an
+    // unverified identity to the game, including for previously saved profiles.
+    public boolean offlineTestEnabled() {
+        return false;
     }
 
-    public Account addOfflineTestAccount(String username)throws IOException{
-        if(!offlineTestEnabled()) throw new IOException("Offline test profiles are disabled");
-        String normalized=username==null?"":username.trim();
-        if(normalized.isBlank()||normalized.length()>16||!normalized.matches("[A-Za-z0-9_]+"))
-            throw new IOException("Use 1-16 characters: letters, numbers or underscore");
-        String uuid=UUID.nameUUIDFromBytes(("OfflinePlayer:"+normalized).getBytes(StandardCharsets.UTF_8)).toString();
-        Account account=new Account("offline-"+uuid,uuid,normalized,null,Instant.now(),Instant.now(),true);
-        List<Account> list=new ArrayList<>(accounts.load());
-        list.removeIf(a->a.id().equals(account.id()));
+    public Account addOfflineTestAccount(String username) throws IOException {
+        throw new IOException("É necessário entrar com uma conta Microsoft.");
+    }
+
+    private AccountSession finish(MicrosoftTokenSet ms, Account existing)
+            throws IOException, InterruptedException {
+        if (ms.refreshToken() == null || ms.refreshToken().isBlank()) {
+            throw new IOException("A Microsoft não retornou uma sessão renovável. Entre novamente.");
+        }
+        XboxUserToken user = xbox.userToken(ms.accessToken());
+        XstsToken xsts = xbox.xsts(user);
+        MinecraftAccessToken mc = minecraft.login(xsts);
+        if (!minecraft.ownsMinecraft(mc)) {
+            throw new IOException("Esta conta não possui o Minecraft Java Edition.");
+        }
+        MinecraftProfile profile = minecraft.profile(mc);
+        return saveSession(ms, existing, xsts, mc, profile);
+    }
+
+    private synchronized AccountSession saveSession(MicrosoftTokenSet ms, Account existing,
+            XstsToken xsts, MinecraftAccessToken mc, MinecraftProfile profile) throws IOException {
+        List<Account> list = new ArrayList<>(accounts.load());
+        Account previous = list.stream()
+                .filter(a -> !a.offline() && profile.id().equalsIgnoreCase(a.minecraftUuid()))
+                .filter(a -> existing == null || existing.id().equals(a.id()))
+                .findFirst().orElse(null);
+        if (existing != null && previous == null) {
+            throw new IOException("A conta foi removida ou mudou. Entre novamente.");
+        }
+        String id = previous == null ? UUID.randomUUID().toString() : previous.id();
+        Instant now = Instant.now();
+        Account account = new Account(id, profile.id(), profile.name(), xsts.xuid(),
+                previous == null ? now : previous.addedAt(), now, false);
+        byte[] refresh = ms.refreshToken().getBytes(StandardCharsets.UTF_8);
+        try {
+            credentials.store(id, refresh);
+        } finally {
+            Arrays.fill(refresh, (byte) 0);
+        }
+        list.removeIf(a -> a.id().equals(id));
         list.add(account);
         accounts.save(list);
-        return account;
-    }
-
-    private AccountSession finish(MicrosoftTokenSet ms,Account existing)throws IOException,InterruptedException{
-        XboxUserToken user=xbox.userToken(ms.accessToken());XstsToken xsts=xbox.xsts(user);MinecraftAccessToken mc=minecraft.login(xsts);if(!minecraft.ownsMinecraft(mc))throw new IOException("This Microsoft account does not own Minecraft: Java Edition");MinecraftProfile profile=minecraft.profile(mc);String id=existing==null?UUID.randomUUID().toString():existing.id();Account account=new Account(id,profile.id(),profile.name(),xsts.xuid(),existing==null?Instant.now():existing.addedAt(),Instant.now(),false);
-        byte[] refresh=ms.refreshToken().getBytes(StandardCharsets.UTF_8);try{credentials.store(id,refresh);}finally{Arrays.fill(refresh,(byte)0);}List<Account> list=new ArrayList<>(accounts.load());list.removeIf(a->a.id().equals(id));list.add(account);accounts.save(list);AccountSession session=new AccountSession(account,mc,microsoft.clientId());sessionCache.put(id,session);return session;
+        AccountSession session = new AccountSession(account, mc, microsoft.clientId());
+        sessionCache.put(id, session);
+        return session;
     }
     private void openBrowser(URI uri)throws IOException{if(!Desktop.isDesktopSupported()||!Desktop.getDesktop().isSupported(Desktop.Action.BROWSE))throw new IOException("System browser is unavailable");Desktop.getDesktop().browse(uri);}
 }

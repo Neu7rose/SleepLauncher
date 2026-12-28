@@ -1,3 +1,12 @@
+# 2.0.0 • Prévia de desenvolvimento
+
+- Início compacto em português com seleção de instância, conta, progresso e controles próprios.
+- O gerenciamento avançado abre em outra janela. A pasta de dados da V1 continua em uso.
+- Entrada oficial Microsoft obrigatória. Perfis offline antigos permanecem armazenados.
+- Distribuição portátil x64 e instalação por usuário com Java incluído.
+- Verificação de releases estáveis exige chave pública Ed25519 na compilação.
+- A prévia local não inclui chave de produção nem assinatura Authenticode. Validação Windows pendente.
+
 # Changelog
 
 ## 0.1.15

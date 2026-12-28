@@ -7,7 +7,7 @@ plugins {
 }
 
 group = "dev.sleep"
-version = "0.1.15"
+version = file("src/main/java/dev/sleep/BuildInfo.java").readText().substringAfter("VERSION = \"").substringBefore("\"")
 
 repositories { mavenCentral() }
 
@@ -34,7 +34,7 @@ dependencies {
 }
 
 application {
-    mainClass.set("dev.sleep.SleepApplication")
+    mainClass.set("dev.sleep.Desktop")
     applicationDefaultJvmArgs = listOf(
         "-Xms32m",
         "-Xmx384m",

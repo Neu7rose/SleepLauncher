@@ -47,7 +47,15 @@ public final class UpdateService {
 
     public boolean enabled() { return configuration.enabled(); }
 
-    public Optional<UpdateManifest> check(PublicKey publicKey) throws IOException, InterruptedException {
+    public Optional<UpdateManifest> check() throws IOException, InterruptedException {
+        if (!enabled()) return Optional.empty();
+        try (var stream = UpdateService.class.getResourceAsStream(UpdateConfiguration.KEY)) {
+            if (stream == null) throw new IOException("Missing update key");
+            return check(decodeEd25519PublicKey(new String(stream.readNBytes(256), StandardCharsets.US_ASCII).trim()));
+        }
+    }
+
+    private Optional<UpdateManifest> check(PublicKey publicKey) throws IOException, InterruptedException {
         if (!configuration.enabled()) return Optional.empty();
         byte[] manifestBytes = get(configuration.manifestUri());
         byte[] signatureText = get(configuration.signatureUri());
@@ -61,12 +69,32 @@ public final class UpdateService {
             throw new IOException("Update manifest signature is invalid");
         }
         UpdateManifest manifest = mapper.readValue(manifestBytes, UpdateManifest.class);
-        if (manifest.schemaVersion() != 1) throw new IOException("Unsupported update manifest schema");
+        validateStable(manifest);
         validatePackageUri(manifest.packageInfo().url());
         return Optional.of(manifest);
     }
 
-    public DownloadHandle download(UpdateManifest manifest, DownloadListener listener) throws IOException {
+    static void validateStable(UpdateManifest manifest) throws IOException {
+        String stable = "(0|[1-9][0-9]{0,8})([.](0|[1-9][0-9]{0,8})){2}";
+        if (manifest == null || manifest.schemaVersion() != 1 || !"stable".equals(manifest.channel())
+                || manifest.version() == null || !manifest.version().matches(stable)
+                || manifest.minimumLauncherVersion() == null || !manifest.minimumLauncherVersion().matches(stable)
+                || manifest.packageInfo() == null || manifest.publishedAt() == null) {
+            throw new IOException("Invalid stable manifest");
+        }
+        var pkg = manifest.packageInfo();
+        String expected = UpdateConfiguration.RELEASES + "download/v" + manifest.version() + "/SleepLauncher-Setup.exe";
+        if (pkg.url() == null || !expected.equals(pkg.url().toString()) || pkg.size() <= 0 || pkg.size() > 536870912
+                || pkg.sha256() == null || !pkg.sha256().matches("[a-fA-F0-9]{64}")) {
+            throw new IOException("Invalid update package");
+        }
+    }
+
+    DownloadHandle download(UpdateManifest manifest, DownloadListener listener) throws IOException {
+        validateStable(manifest);
+        if (!enabled() || new UpdateChecker().check(BuildInfo.VERSION, manifest) == UpdateChecker.State.UP_TO_DATE) {
+            throw new IOException("Update unavailable");
+        }
         validatePackageUri(manifest.packageInfo().url());
         Path file = directories.update().resolve("packages")
                 .resolve("SleepLauncher-" + manifest.version() + packageExtension(manifest.packageInfo().url()));
@@ -88,14 +116,31 @@ public final class UpdateService {
     }
 
     private byte[] get(URI uri) throws IOException, InterruptedException {
-        validateMetadataUri(uri);
-        HttpRequest request = HttpRequest.newBuilder(uri)
-                .timeout(Duration.ofSeconds(20))
-                .header("User-Agent", "SleepLauncher/" + BuildInfo.VERSION)
-                .GET().build();
-        HttpResponse<byte[]> response = http.send(request, HttpResponse.BodyHandlers.ofByteArray());
-        if (response.statusCode() != 200) throw new IOException("Update metadata HTTP " + response.statusCode());
-        return response.body();
+        for (int hop = 0; hop <= 5; hop++) {
+            validateMetadataUri(uri);
+            if (!("github.com".equals(uri.getHost()) || "release-assets.githubusercontent.com".equals(uri.getHost())
+                    || "objects.githubusercontent.com".equals(uri.getHost())) || uri.getPort() != -1) {
+                throw new IOException("Unexpected release host");
+            }
+            HttpRequest request = HttpRequest.newBuilder(uri)
+                    .timeout(Duration.ofSeconds(20))
+                    .header("User-Agent", "SleepLauncher/" + BuildInfo.VERSION)
+                    .GET().build();
+            var response = http.send(request, HttpResponse.BodyHandlers.ofInputStream());
+            try (var body = response.body()) {
+                int status = response.statusCode();
+                if (status == 200) {
+                    byte[] bytes = body.readNBytes(65537);
+                    if (bytes.length > 65536) throw new IOException("Update metadata too large");
+                    return bytes;
+                }
+                if (status != 301 && status != 302 && status != 303 && status != 307 && status != 308) {
+                    throw new IOException("Update metadata HTTP " + status);
+                }
+                uri = uri.resolve(response.headers().firstValue("Location").orElseThrow(IOException::new));
+            }
+        }
+        throw new IOException("Excessive update redirects");
     }
 
     private void validateMetadataUri(URI uri) throws IOException {

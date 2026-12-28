@@ -1,69 +1,31 @@
 $ErrorActionPreference = 'Stop'
-$Root = Split-Path -Parent $PSScriptRoot
-Set-Location $Root
-
-$Version = '0.1.15'
-$UpgradeUuid = '7122adf7-ab5f-434e-9def-cef46d7ec42a'
-$ReleaseDir = Join-Path $Root "build\releases\$Version"
-$InstallDir = Join-Path $Root 'build\install\sleep-launcher'
-$InputDir = Join-Path $InstallDir 'lib'
-$MainJar = 'sleep-launcher-0.1.15.jar'
-
-& "$Root\gradlew.bat" clean test check installDist
-if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-
-if (-not (Get-Command jpackage.exe -ErrorAction SilentlyContinue)) {
-    throw 'jpackage.exe nao foi encontrado. Use um JDK 21 completo.'
+Set-Location (Split-Path -Parent $PSScriptRoot)
+$Version = ((Get-Content src/main/java/dev/sleep/BuildInfo.java -Raw) -split 'VERSION = "')[1].Split('"')[0]
+if ($Version -notmatch '^\d+\.\d+\.\d+$') { throw 'Version' }
+$key = 'src/main/resources/update-public-key.txt'
+if ($env:SLEEP_UPDATE_PUBLIC_KEY) {
+    [IO.File]::WriteAllText((Join-Path $PWD $key), $env:SLEEP_UPDATE_PUBLIC_KEY.Trim(), [Text.Encoding]::ASCII)
 }
-
-New-Item -ItemType Directory -Force -Path $ReleaseDir | Out-Null
-
-jpackage.exe `
-  --type app-image `
-  --name SleepLauncher `
-  --app-version $Version `
-  --input $InputDir `
-  --main-jar $MainJar `
-  --main-class dev.sleep.SleepApplication `
-  --dest $ReleaseDir `
-  --vendor Sleep `
-  --description 'Sleep Launcher' `
-  --java-options '-Xms32m' `
-  --java-options '-Xmx384m' `
-  --java-options '-XX:+UseSerialGC'
-if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-
-$ExeOut = Join-Path $ReleaseDir 'SleepLauncher.exe'
-Copy-Item (Join-Path $ReleaseDir 'SleepLauncher\SleepLauncher.exe') $ExeOut -Force
-
 try {
-    jpackage.exe `
-      --type exe `
-      --name SleepLauncher `
-      --app-version $Version `
-      --input $InputDir `
-      --main-jar $MainJar `
-      --main-class dev.sleep.SleepApplication `
-      --dest $ReleaseDir `
-      --vendor Sleep `
-      --description 'Sleep Launcher' `
-      --java-options '-Xms32m' `
-      --java-options '-Xmx384m' `
-      --java-options '-XX:+UseSerialGC' `
-      --win-menu `
-      --win-shortcut `
-      --win-per-user-install `
-      --win-upgrade-uuid $UpgradeUuid
-
-    $Generated = Get-ChildItem $ReleaseDir -Filter 'SleepLauncher-*.exe' | Select-Object -First 1
-    if ($Generated) { Copy-Item $Generated.FullName (Join-Path $ReleaseDir 'SleepLauncher-Setup.exe') -Force }
-} catch {
-    Write-Warning 'O app-image foi criado, mas o instalador EXE falhou. Para EXE/MSI, instale WiX compativel com o jpackage do seu JDK.'
+    & .\gradlew.bat clean test installDist
+    if ($LASTEXITCODE) { throw 'Gradle failed' }
+} finally {
+    if ($env:SLEEP_UPDATE_PUBLIC_KEY) { Remove-Item $key -ErrorAction SilentlyContinue }
 }
-
-Get-ChildItem $ReleaseDir -File | ForEach-Object {
-    $Hash = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
-    "$Hash  $($_.Name)"
-} | Set-Content (Join-Path $ReleaseDir 'checksums.txt') -Encoding UTF8
-
-Write-Host "Release: $ReleaseDir"
+$Release = "build/releases/$Version"
+$InputDir = 'build/install/SleepLauncher/lib'
+$Jar = "SleepLauncher-$Version.jar"
+if (!(Test-Path "$InputDir/$Jar")) { throw "Missing $Jar" }
+New-Item -Type Directory -Force $Release | Out-Null
+jpackage.exe --type app-image --name SleepLauncher --app-version $Version --input $InputDir --main-jar $Jar --main-class dev.sleep.Desktop --dest build/image --vendor Sleep --java-options '-Xms32m' --java-options '-Xmx384m' --java-options '-XX:+UseSerialGC' --add-modules java.se,jdk.crypto.ec,jdk.httpserver,jdk.unsupported,jdk.charsets,jdk.localedata,jdk.zipfs,jdk.naming.dns,jdk.management
+if ($LASTEXITCODE -or !(Test-Path 'build/image/SleepLauncher/SleepLauncher.exe')) { throw 'jpackage failed' }
+Copy-Item LICENSE build/image/SleepLauncher
+Compress-Archive build/image/SleepLauncher "$Release/SleepLauncher-Portable.zip"
+$compiler = Get-Command makensis.exe -ErrorAction SilentlyContinue
+if (!$compiler) { $compiler = "${env:ProgramFiles(x86)}\NSIS\makensis.exe" } else { $compiler = $compiler.Source }
+& $compiler "/DVERSION=$Version" scripts/installer.nsi
+if ($LASTEXITCODE -or !(Test-Path "$Release/SleepLauncher-Setup.exe")) { throw 'NSIS failed' }
+Copy-Item CHANGELOG.md $Release
+Get-ChildItem $Release -File | ForEach-Object {
+    "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant())  $($_.Name)"
+} | Set-Content "$Release/checksums.txt" -Encoding ASCII

@@ -59,7 +59,7 @@ public final class SleepServices implements AutoCloseable {
         runtimeStates = new RuntimeStateService();
         launch = new LaunchService(directories, instances, loaders, javaManager, authentication, runtimeStates);
         diagnostics = new DiagnosticsExporter(directories, instances, javaManager);
-        updates = new UpdateService(UpdateConfiguration.disabled(), directories, downloads);
+        updates = new UpdateService(UpdateConfiguration.stable(), directories, downloads);
         modrinth = new ModrinthClient();
         modrinthInstaller = new ModrinthInstallService(modrinth, downloads, instances);
         richPresence = new DiscordRichPresenceService(settings, instances, runtimeStates);

@@ -1,29 +1,70 @@
-name: Build
-
+name: Sleep Windows
 on:
   push:
-    branches: ["main"]
+    branches: [main, develop/v2]
+    tags: ['v*']
   pull_request:
   workflow_dispatch:
-
 permissions:
   contents: read
-
 jobs:
   windows:
-    runs-on: windows-latest
-    timeout-minutes: 30
-
+    runs-on: windows-2022
+    timeout-minutes: 35
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Set up JDK 21
-        uses: actions/setup-java@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "21"
-
-      - name: Test and build
-        shell: powershell
-        run: .\gradlew.bat clean test build
+          java-version: '21'
+          architecture: x64
+      - name: Install NSIS
+        run: choco install nsis -y --no-progress
+      - name: Build and test
+        shell: pwsh
+        env:
+          SLEEP_UPDATE_PUBLIC_KEY: ${{ vars.SLEEP_UPDATE_PUBLIC_KEY }}
+        run: |
+          ./scripts/package-windows.ps1
+          $dir = Get-ChildItem build/releases -Directory | Select-Object -First 1
+          "VERSION=$($dir.Name)" >> $env:GITHUB_ENV
+          $app = Start-Process build/image/SleepLauncher/SleepLauncher.exe -PassThru
+          try {
+            if (!$app.WaitForInputIdle(30000)) { throw 'Launcher timeout' }
+            Start-Sleep 5
+            $app.Refresh()
+            if ($app.HasExited -or !$app.MainWindowHandle.ToInt64()) { throw 'No main window' }
+          } finally { if (!$app.HasExited) { $app.Kill() } }
+      - name: Sign stable manifest
+        if: startsWith(github.ref, 'refs/tags/v') && !contains(github.ref_name, '-')
+        env:
+          SLEEP_UPDATE_PUBLIC_KEY: ${{ vars.SLEEP_UPDATE_PUBLIC_KEY }}
+          SLEEP_UPDATE_PRIVATE_KEY: ${{ secrets.SLEEP_UPDATE_PRIVATE_KEY }}
+        run: |
+          if ($env:GITHUB_REF_NAME -ne "v$env:VERSION") { throw 'Tag mismatch' }
+          java scripts/SignRelease.java "build/releases/$env:VERSION" $env:VERSION
+          if ($LASTEXITCODE) { throw 'Signature failed' }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SleepLauncher-win-x64-${{ github.run_number }}
+          path: build/releases/*/*
+          if-no-files-found: error
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: windows
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: SleepLauncher-win-x64-${{ github.run_number }}
+          path: dist
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd "$(dirname "$(find dist -name SleepLauncher-Setup.exe -print -quit)")"
+          test -s SleepLauncher-Portable.zip
+          flags=()
+          if [[ "$GITHUB_REF_NAME" == *-* ]]; then flags+=(--prerelease); else test -s update.json.sig; fi
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --notes-file CHANGELOG.md "${flags[@]}" ./*

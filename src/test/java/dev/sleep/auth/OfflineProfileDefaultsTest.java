@@ -5,39 +5,45 @@ import dev.sleep.storage.SleepDirectories;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Instant;
+import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 final class OfflineProfileDefaultsTest {
     @TempDir
     Path temp;
 
+    private SleepDirectories dirs() {
+        return new SleepDirectories(temp, temp.resolve("config"), temp.resolve("instances"),
+                temp.resolve("cache"), temp.resolve("versions"), temp.resolve("assets"),
+                temp.resolve("libraries"), temp.resolve("java"), temp.resolve("logs"),
+                temp.resolve("temp"), temp.resolve("downloads"), temp.resolve("update"));
+    }
+
     @Test
-    void offlineProfilesAreEnabledByDefault() throws Exception {
-        String oldProperty = System.getProperty("sleep.offlineTest");
-        try {
-            System.clearProperty("sleep.offlineTest");
-            SleepDirectories dirs = new SleepDirectories(
-                    temp,
-                    temp.resolve("config"),
-                    temp.resolve("instances"),
-                    temp.resolve("cache"),
-                    temp.resolve("versions"),
-                    temp.resolve("assets"),
-                    temp.resolve("libraries"),
-                    temp.resolve("java"),
-                    temp.resolve("logs"),
-                    temp.resolve("temp"),
-                    temp.resolve("downloads"),
-                    temp.resolve("update")
-            );
-            dirs.createRequiredDirectories();
-            AuthenticationService auth = new AuthenticationService(dirs, new InMemoryCredentialStore());
-            assertTrue(auth.offlineTestEnabled());
-        } finally {
-            if (oldProperty == null) System.clearProperty("sleep.offlineTest");
-            else System.setProperty("sleep.offlineTest", oldProperty);
-        }
+    void legacyLocalProfilesArePreservedButCannotLaunch() throws Exception {
+        SleepDirectories dirs = dirs();
+        dirs.createRequiredDirectories();
+        AuthenticationService auth = new AuthenticationService(dirs, new InMemoryCredentialStore());
+        Account legacy = new Account("offline-example", "example", "Legacy", null,
+                Instant.EPOCH, Instant.EPOCH, true);
+        new AccountRepository(dirs.config()).save(List.of(legacy));
+        assertFalse(auth.offlineTestEnabled());
+        assertThrows(IOException.class, () -> auth.addOfflineTestAccount("Legacy"));
+        assertThrows(IOException.class, () -> auth.session(legacy));
+        assertEquals(List.of(legacy), auth.accounts());
+    }
+
+    @Test
+    void corruptDataCannotSilentlyTurnIntoAnEmptyAccountList() throws Exception {
+        Path file = temp.resolve("accounts.json");
+        Files.writeString(file, "[{");
+        AccountRepository repository = new AccountRepository(temp);
+        assertThrows(IOException.class, repository::load);
+        assertEquals("[{", Files.readString(file));
     }
 }

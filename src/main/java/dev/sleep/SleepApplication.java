@@ -1,44 +1,41 @@
 package dev.sleep;
 
-import dev.sleep.ui.AppShell;
-import dev.sleep.ui.window.WindowChrome;
+import dev.sleep.ui.CompactHome;
+import dev.sleep.update.UpdateDialog;
 import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 import javafx.stage.StageStyle;
 
-import java.net.URL;
+import javafx.scene.paint.Color;
 import java.util.Objects;
 
 public final class SleepApplication extends Application {
     public static final String VERSION = BuildInfo.VERSION;
 
-    private AppShell shell;
+    private CompactHome shell;
     private SleepServices services;
 
     @Override
     public void start(Stage stage) throws Exception {
         Platform.setImplicitExit(true);
         services = new SleepServices();
-        shell = new AppShell(VERSION, services);
-
-        stage.initStyle(StageStyle.UNDECORATED);
+        stage.initStyle(StageStyle.TRANSPARENT);
         stage.setTitle("Sleep Launcher");
-        stage.setMinWidth(960);
-        stage.setMinHeight(620);
-
-        WindowChrome chrome = new WindowChrome(stage, shell.root());
-        Scene scene = new Scene(chrome.root(), 1280, 760);
-        URL stylesheet = Objects.requireNonNull(
-                SleepApplication.class.getResource("/styles/sleep-theme.css"),
-                "sleep-theme.css not found"
-        );
-        scene.getStylesheets().add(stylesheet.toExternalForm());
-        chrome.attach(scene);
-
+        stage.setMinWidth(540);
+        stage.setMinHeight(340);
+        shell = new CompactHome(stage, services);
+        Scene scene = new Scene(shell.root(), 540, 340, Color.TRANSPARENT);
+        scene.getStylesheets().add(Objects.requireNonNull(
+                SleepApplication.class.getResource("/styles/compact.css")).toExternalForm());
         stage.setScene(scene);
         stage.show();
+        var bounds = javafx.stage.Screen.getPrimary().getVisualBounds();
+        stage.setX(bounds.getMinX() + (bounds.getWidth() - stage.getWidth()) / 2);
+        stage.setY(bounds.getMinY() + (bounds.getHeight() - stage.getHeight()) / 2);
+        shell.root().requestFocus();
+        UpdateDialog.onStartup(stage, services);
     }
 
     @Override

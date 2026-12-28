@@ -1,3 +1,5 @@
+> **V2 em desenvolvimento** · [Instalação e distribuição](docs/V2.md)
+
 <div align="center">
   <img src="branding/sleep-logo-source.png" alt="Sleep Launcher logo" width="150" />
 
@@ -29,7 +31,7 @@ The project is open source and uses its **own Microsoft application registration
 - Modrinth browsing and direct installation for mods, resource packs and shaders.
 - Required mod dependency resolution before installation.
 - Discord Rich Presence.
-- Windows packaging through `jpackage`.
+- Windows packaging through `jpackage` and NSIS 3.
 
 ## Microsoft authentication
 
@@ -83,7 +85,7 @@ After validating the application locally:
 Release artifacts are written under:
 
 ```text
-build\releases\0.1.15\
+build\releases\<version>\
 ```
 
 ## Project structure

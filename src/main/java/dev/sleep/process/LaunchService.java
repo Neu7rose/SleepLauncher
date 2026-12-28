@@ -59,6 +59,9 @@ public final class LaunchService implements AutoCloseable {
             Account account,
             MinecraftInstallListener installListener,
             BiConsumer<String, String> logs) {
+        if (account == null || account.offline()) {
+            return CompletableFuture.failedFuture(new IOException("Entre com uma conta Microsoft para jogar."));
+        }
         if (processes.get(requested.id()).isPresent()) {
             return CompletableFuture.failedFuture(new IllegalStateException("Instance is already running"));
         }
